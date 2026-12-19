@@ -18,7 +18,9 @@ from functools import partial
 from html import unescape
 
 from scrapy import Spider
+from scrapy.exceptions import CannotResolveHostError
 from scrapy.http import Request, Response
+from scrapy.settings import default_settings
 
 from locations.categories import Categories, apply_category
 from locations.hours import DAYS_FR, OpeningHours, sanitise_day
@@ -178,6 +180,14 @@ def _set_closed(oh: OpeningHours, line: str) -> bool:
 
 class C3rbOrpheeFRSpider(Spider):
     name = "c3rb_orphee_fr"
+    # The robots.txt of many small library sites is unreachable or broken
+    # (503, DNS failure, timeout), which would block every SOAP POST to them.
+    # Many old network sites no longer exist at all (DNS failure); retrying
+    # them only wastes time and can push the run into the CI timeout.
+    custom_settings = {
+        "ROBOTSTXT_OBEY": False,
+        "RETRY_EXCEPTIONS": tuple(e for e in default_settings.RETRY_EXCEPTIONS if e is not CannotResolveHostError),
+    }
 
     def soap(self, url: str, ns: str, method: str, params: str, callback) -> Request:
         action = f"{ns}{method}" if ns.endswith("/") else f"{ns}/{method}"
