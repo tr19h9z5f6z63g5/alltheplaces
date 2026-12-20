@@ -75,7 +75,7 @@ def clean_facebook(url: str) -> str | None:
     else:
         # Just copy the path eg https://www.facebook.com/Ernstingsfamily/
         clean_url = clean_url._replace(scheme="https", netloc="www.facebook.com", query="", fragment="")
-        return clean_url.geturl()
+    return clean_url.geturl()
 
 
 def extract_facebook(item: Feature | dict, selector: Selector) -> None:
