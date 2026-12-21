@@ -18,7 +18,6 @@ class ConforamaFRSpider(SitemapSpider, StructuredDataSpider):
     # robots.txt disallows all UAs except a named crawler allowlist
     custom_settings = {"ROBOTSTXT_OBEY": False}
     # Cloudflare blocks cloud/datacenter ASNs regardless of User-Agent
-    requires_proxy = True
     # National call centre number shared by almost every store, not a per-branch line.
     generic_phone = "+33 892 010 808"
     wanted_types = ["FurnitureStore"]
